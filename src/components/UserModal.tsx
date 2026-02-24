@@ -1,106 +1,132 @@
 import React from 'react';
 import type { User } from '../api/users';
-import { X, Mail, Phone, Globe, MapPin, Building2, User as UserIcon } from 'lucide-react';
+import { X, Mail, Phone, Globe, MapPin, Building2, Briefcase } from 'lucide-react';
 
 interface UserModalProps {
     user: User;
     onClose: () => void;
 }
 
-const avatarGradients = [
-    'from-blue-500 to-indigo-600',
-    'from-violet-500 to-purple-600',
-    'from-emerald-500 to-teal-600',
-    'from-rose-500 to-pink-600',
-    'from-amber-500 to-orange-600',
-    'from-cyan-500 to-sky-600',
+const avatarPalette = [
+    { bg: '#EFF6FF', text: '#1D4ED8', banner: 'linear-gradient(135deg,#3B82F6,#6366F1)' },
+    { bg: '#F5F3FF', text: '#6D28D9', banner: 'linear-gradient(135deg,#7C3AED,#A855F7)' },
+    { bg: '#ECFDF5', text: '#065F46', banner: 'linear-gradient(135deg,#10B981,#14B8A6)' },
+    { bg: '#FFF7ED', text: '#C2410C', banner: 'linear-gradient(135deg,#F97316,#EF4444)' },
+    { bg: '#FDF2F8', text: '#9D174D', banner: 'linear-gradient(135deg,#EC4899,#D946EF)' },
+    { bg: '#F0FDFA', text: '#0F766E', banner: 'linear-gradient(135deg,#06B6D4,#0EA5E9)' },
 ];
 
+const initials = (name: string) =>
+    name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+
 const UserModal: React.FC<UserModalProps> = ({ user, onClose }) => {
-    const gradient = avatarGradients[user.id % avatarGradients.length];
+    const palette = avatarPalette[user.id % avatarPalette.length];
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
-            style={{ backgroundColor: 'rgba(15,23,42,0.5)', backdropFilter: 'blur(8px)' }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center animate-fade-in"
+            style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(6px)' }}
             onClick={onClose}
         >
             <div
-                className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-zoom-in"
+                className="bg-white w-full sm:max-w-md sm:mx-4 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-zoom-in"
+                style={{ maxHeight: '95dvh' }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className={`relative h-36 bg-gradient-to-br ${gradient}`}>
-                    <div className="absolute inset-0 opacity-10"
-                        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}
-                    />
+                {/* Banner */}
+                <div className="relative h-28 sm:h-32 shrink-0" style={{ background: palette.banner }}>
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors duration-200"
-                        aria-label="Close modal"
+                        className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition-colors"
+                        aria-label="Close"
                     >
-                        <X size={18} />
+                        <X size={16} />
                     </button>
-                    <div className="absolute -bottom-10 left-8">
-                        <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white text-3xl font-black shadow-xl border-4 border-white`}>
-                            {user.name.charAt(0)}
+
+                    {/* Mobile drag handle */}
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/40 sm:hidden" />
+
+                    <div className="absolute -bottom-8 left-5 sm:left-6">
+                        <div
+                            className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black border-4 border-white shadow-lg"
+                            style={{ backgroundColor: palette.bg, color: palette.text }}
+                        >
+                            {initials(user.name)}
                         </div>
                     </div>
                 </div>
 
-                <div className="pt-14 pb-8 px-8">
-                    <div className="mb-6">
-                        <h2 className="text-2xl font-black text-slate-900 leading-tight">{user.name}</h2>
-                        <div className="flex items-center gap-2 mt-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-wider">
-                                @{user.username}
-                            </span>
-                            <span className="text-slate-300">•</span>
-                            <span className="text-sm text-slate-400">ID #{user.id}</span>
+                {/* Scrollable content */}
+                <div className="overflow-y-auto" style={{ maxHeight: 'calc(95dvh - 7rem)' }}>
+                    <div className="pt-12 pb-6 px-5 sm:px-6">
+                        {/* Name & badge */}
+                        <div className="mb-5">
+                            <h2 className="text-xl font-bold text-slate-900 leading-snug">{user.name}</h2>
+                            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                <span
+                                    className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                                    style={{ backgroundColor: palette.bg, color: palette.text }}
+                                >
+                                    @{user.username}
+                                </span>
+                                <span className="text-xs text-slate-400">ID #{user.id}</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-3">
-                        <InfoRow icon={<Mail size={16} />} label="Email" value={user.email} color="blue" />
-                        <InfoRow icon={<Phone size={16} />} label="Phone" value={user.phone} color="emerald" />
-                        <InfoRow icon={<Globe size={16} />} label="Website" value={user.website} color="violet" />
-                        <InfoRow
-                            icon={<Building2 size={16} />}
-                            label="Company"
-                            value={user.company.name}
-                            sub={user.company.catchPhrase}
-                            color="amber"
-                        />
-                        <InfoRow
-                            icon={<MapPin size={16} />}
-                            label="Address"
-                            value={`${user.address.street}, ${user.address.suite}`}
-                            sub={`${user.address.city} — ${user.address.zipcode}`}
-                            color="rose"
-                        />
-                        <InfoRow icon={<UserIcon size={16} />} label="Catchphrase" value={user.company.bs} color="slate" />
-                    </div>
+                        {/* Info rows */}
+                        <div className="space-y-2">
+                            <InfoRow
+                                icon={<Mail size={14} />}
+                                label="Email"
+                                value={user.email}
+                                palette={palette}
+                            />
+                            <InfoRow
+                                icon={<Phone size={14} />}
+                                label="Phone"
+                                value={user.phone}
+                                palette={palette}
+                            />
+                            <InfoRow
+                                icon={<Globe size={14} />}
+                                label="Website"
+                                value={user.website}
+                                palette={palette}
+                            />
+                            <InfoRow
+                                icon={<Building2 size={14} />}
+                                label="Company"
+                                value={user.company.name}
+                                sub={user.company.catchPhrase}
+                                palette={palette}
+                            />
+                            <InfoRow
+                                icon={<MapPin size={14} />}
+                                label="Address"
+                                value={`${user.address.street}, ${user.address.suite}`}
+                                sub={`${user.address.city} ${user.address.zipcode}`}
+                                palette={palette}
+                            />
+                            <InfoRow
+                                icon={<Briefcase size={14} />}
+                                label="Business"
+                                value={user.company.bs}
+                                palette={palette}
+                            />
+                        </div>
 
-                    <button
-                        onClick={onClose}
-                        className="mt-8 w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[.98] text-white font-bold rounded-2xl transition-all duration-200 shadow-lg shadow-slate-900/10"
-                    >
-                        Close Profile
-                    </button>
+                        <button
+                            onClick={onClose}
+                            className="mt-6 w-full py-3 rounded-2xl text-sm font-semibold text-white transition-all active:scale-[.98]"
+                            style={{ background: palette.banner }}
+                        >
+                            Close Profile
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     );
-};
-
-type ColorKey = 'blue' | 'emerald' | 'violet' | 'amber' | 'rose' | 'slate';
-
-const colorMap: Record<ColorKey, string> = {
-    blue: 'bg-blue-50 text-blue-500',
-    emerald: 'bg-emerald-50 text-emerald-500',
-    violet: 'bg-violet-50 text-violet-500',
-    amber: 'bg-amber-50 text-amber-500',
-    rose: 'bg-rose-50 text-rose-500',
-    slate: 'bg-slate-100 text-slate-500',
 };
 
 const InfoRow: React.FC<{
@@ -108,16 +134,19 @@ const InfoRow: React.FC<{
     label: string;
     value: string;
     sub?: string;
-    color: ColorKey;
-}> = ({ icon, label, value, sub, color }) => (
-    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors duration-200">
-        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${colorMap[color]}`}>
+    palette: { bg: string; text: string };
+}> = ({ icon, label, value, sub, palette }) => (
+    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+        <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+            style={{ backgroundColor: palette.bg, color: palette.text }}
+        >
             {icon}
         </div>
-        <div className="min-w-0">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">{label}</p>
-            <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">{value}</p>
-            {sub && <p className="text-xs text-slate-400 truncate mt-0.5">{sub}</p>}
+        <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
+            <p className="text-sm font-medium text-slate-800 break-words mt-0.5">{value}</p>
+            {sub && <p className="text-xs text-slate-400 break-words mt-0.5">{sub}</p>}
         </div>
     </div>
 );
